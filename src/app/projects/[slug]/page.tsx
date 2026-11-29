@@ -118,7 +118,7 @@ export default async function ProjectDetailPage({
             <div className="lg:col-span-8">
               <RichText text={project.summary} className="text-xl leading-relaxed sm:text-2xl" />
               {project.fullDescription && (
-                <RichText text={project.fullDescription} className="mt-10 max-w-4xl text-base sm:text-lg" />
+                <RichText text={project.fullDescription} className="mt-10 max-w-[68ch] text-base sm:text-lg" structured />
               )}
             </div>
           </div>
@@ -167,7 +167,7 @@ export default async function ProjectDetailPage({
                     </div>
 
                     <div className="lg:col-span-8">
-                      <RichText text={section.content} className="text-base sm:text-lg" />
+                      <RichText text={section.content} className="max-w-[68ch] text-base sm:text-lg" structured />
                       {isUsableMediaUrl(section.videoUrl) && (
                         <div className="mt-8">
                           <MediaBox type="VIDEO" url={section.videoUrl} caption={section.title} />

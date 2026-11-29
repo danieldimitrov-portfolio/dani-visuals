@@ -1,3 +1,9 @@
+export const INLINE_EMPHASIS = /(\*\*(?!\s)[^*\n]+(?<!\s)\*\*|\*(?![\s*])[^*\n]+(?<!\s)\*)/g;
+
+export function stripUnmatchedEmphasis(text: string): string {
+  return text.replace(/(^|[\s(])\*(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}])\*(?=$|[\s.,;:!?)])/gu, "$1");
+}
+
 /**
  * Strip <RichText> markup (**accent**, *bright*) back to plain text.
  * Use for any context that must be plain — SEO/meta descriptions, alt text,
@@ -5,6 +11,11 @@
  */
 export function stripMarkup(text: string): string {
   return text
-    .replace(/\*\*([^*]+)\*\*/g, "$1")
-    .replace(/\*([^*]+)\*/g, "$1");
+    .split(INLINE_EMPHASIS)
+    .map((part, index) => {
+      if (index % 2 === 0) return stripUnmatchedEmphasis(part);
+      const size = part.startsWith("**") ? 2 : 1;
+      return part.slice(size, -size);
+    })
+    .join("");
 }
