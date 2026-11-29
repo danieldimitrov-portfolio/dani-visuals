@@ -9,7 +9,7 @@ import MediaBox from "@/components/MediaBox";
 import Navbar from "@/components/Navbar";
 import ProjectMedia from "@/components/ProjectMedia";
 import RichText from "@/components/RichText";
-import ScenePlayer from "@/components/ScenePlayer";
+import SceneTimeline from "@/components/SceneTimeline";
 import styles from "@/components/show.module.css";
 import SectionHeading from "@/components/SectionHeading";
 import TwoTone from "@/components/TwoTone";
@@ -136,13 +136,15 @@ export default async function ProjectDetailPage({
               <p className="label">За проекта</p>
               <h2 id="project-story"><TwoTone text={art?.headline || "История на проекта"} /></h2>
               {art ? <p>{art.intro}</p> : <RichText text={project.summary} />}
-              {(project.fullDescription || (art && project.summary)) && <details className={styles.disclosure}>
-                <summary>История на проекта</summary>
-                {art && project.summary && <RichText text={project.summary} structured />}
-                {project.fullDescription && <RichText text={project.fullDescription} structured />}
-              </details>}
             </div>
           </div>
+          {(project.fullDescription || (art && project.summary)) && <div className={styles.history}>
+            <h3>История на проекта</h3>
+            <div>
+              {art && project.summary && <RichText text={project.summary} structured />}
+              {project.fullDescription && <RichText text={project.fullDescription} structured />}
+            </div>
+          </div>}
         </section>
 
         {hasFullVideo && (
@@ -154,11 +156,8 @@ export default async function ProjectDetailPage({
         )}
 
         {scenes.length > 0 && (
-          <section id="scenes" className="border-y border-white/10 py-12 md:py-20">
-            <div className="shell">
-              <h2 className="text-[clamp(2.2rem,5vw,4.8rem)]"><TwoTone text="Сцена по|сцена" /></h2>
-              <ScenePlayer scenes={scenes} />
-            </div>
+          <section id="scenes" className="scroll-mt-[4.5rem] border-y border-white/10" aria-labelledby="scenes-title">
+            <SceneTimeline scenes={scenes} />
           </section>
         )}
 
