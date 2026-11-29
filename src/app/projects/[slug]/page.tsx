@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Palette, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Ambient from "@/components/Ambient";
 import Footer from "@/components/Footer";
 import MediaBox from "@/components/MediaBox";
 import Navbar from "@/components/Navbar";
 import ProjectMedia from "@/components/ProjectMedia";
 import RichText from "@/components/RichText";
+import ScenePlayer from "@/components/ScenePlayer";
+import styles from "@/components/show.module.css";
 import SectionHeading from "@/components/SectionHeading";
 import TwoTone from "@/components/TwoTone";
 import { getAllProjects, getProjectBySlug, getSiteSettings } from "@/lib/data";
 import { stripMarkup } from "@/lib/markup";
 import { isUsableMediaUrl } from "@/lib/media";
 import { buildNavItems } from "@/lib/nav";
+import { getShowArt } from "@/lib/show-frames";
 
 export async function generateStaticParams() {
   const projects = await getAllProjects();
@@ -70,16 +74,28 @@ export default async function ProjectDetailPage({
     .filter((media) => media.placement === "GALLERY" && isUsableMediaUrl(media.url))
     .sort((a, b) => a.order - b.order);
   const hasFullVideo = isUsableMediaUrl(project.fullVideoUrl);
+  const art = getShowArt(project.slug);
+  const scenes = project.sections.map((section) => ({
+    ...section,
+    frame: art && Object.hasOwn(art.sections, section.title) ? art.sections[section.title] : undefined,
+    shots: art?.shots && Object.hasOwn(art.shots, section.title) ? art.shots[section.title] : undefined,
+  }));
+  const cover = project.slug === "stariat-krisko" ? art?.sections["Порталът в Ефенар"] : undefined;
+  const hasCover = isUsableMediaUrl(project.posterImageUrl) ||
+    project.media.some((item) => item.placement === "PREVIEW" && isUsableMediaUrl(item.url));
 
   return (
     <>
       <Ambient />
       <Navbar brand={settings.heroTitle} items={navItems} />
+      <div className={styles.readingLine} aria-hidden />
 
       <main className="flex-1">
         <section id="home" className="relative isolate min-h-[88svh] overflow-hidden border-b border-white/10">
           <div className="absolute inset-0 -z-30">
-            <ProjectMedia project={project} label="01" sizes="100vw" preload />
+            {cover && !hasCover
+              ? <Image src={cover.src} alt={cover.caption} fill preload sizes="100vw" className="object-cover" />
+              : <ProjectMedia project={project} label="01" sizes="100vw" preload />}
           </div>
           <div aria-hidden className="absolute inset-0 -z-20 bg-violet-800/25 mix-blend-color" />
           <div
@@ -104,22 +120,27 @@ export default async function ProjectDetailPage({
               <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/20 pt-5">
                 {project.eventDate && <span className="label text-white">{project.eventDate}</span>}
                 {project.location && <span className="label">{project.location}</span>}
+                {scenes.length > 0 && <a className="label nav-link md:ml-auto" href="#scenes">Към сцените</a>}
               </div>
             </div>
           </div>
         </section>
 
-        <section className="section-pad">
-          <div className="shell grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <p className="label">Проект / 01</p>
-              <h2 className="mt-5 text-3xl text-white">Историята зад светлината</h2>
-            </div>
-            <div className="lg:col-span-8">
-              <RichText text={project.summary} className="text-xl leading-relaxed sm:text-2xl" />
-              {project.fullDescription && (
-                <RichText text={project.fullDescription} className="mt-10 max-w-[68ch] text-base sm:text-lg" structured />
-              )}
+        <section className="shell py-12 md:py-20" aria-labelledby="project-story">
+          <div className={styles.story}>
+            {art && <figure className={styles.storyArt} data-portrait={project.slug === "stariat-krisko"}>
+              <Image src={art.story.src} alt={art.story.caption} fill sizes="(min-width: 900px) 48vw, 100vw" />
+              <figcaption>{art.story.caption}</figcaption>
+            </figure>}
+            <div className={styles.storyText}>
+              <p className="label">За проекта</p>
+              <h2 id="project-story"><TwoTone text={art?.headline || "История на проекта"} /></h2>
+              {art ? <p>{art.intro}</p> : <RichText text={project.summary} />}
+              {(project.fullDescription || (art && project.summary)) && <details className={styles.disclosure}>
+                <summary>История на проекта</summary>
+                {art && project.summary && <RichText text={project.summary} structured />}
+                {project.fullDescription && <RichText text={project.fullDescription} structured />}
+              </details>}
             </div>
           </div>
         </section>
@@ -132,51 +153,11 @@ export default async function ProjectDetailPage({
           </section>
         )}
 
-        {project.sections.length > 0 && (
-          <section className="section-pad border-t border-white/10">
+        {scenes.length > 0 && (
+          <section id="scenes" className="border-y border-white/10 py-12 md:py-20">
             <div className="shell">
-              <SectionHeading index="02" label="Процес" title="Концепция и|символика">
-                <p className="text-lg leading-relaxed text-text-body">
-                  Всяка сцена има роля — от първия светлинен импулс до последния преход в музиката.
-                </p>
-              </SectionHeading>
-
-              <div className="mt-16 border-t border-white/10">
-                {project.sections.map((section, index) => (
-                  <article key={section.id} className="reveal grid gap-8 border-b border-white/10 py-10 md:py-14 lg:grid-cols-12">
-                    <div className="lg:col-span-4">
-                      <p className="label">{String(index + 1).padStart(2, "0")}</p>
-                      <h3 className="mt-4 text-2xl text-white sm:text-3xl">
-                        <TwoTone text={section.title} glow={false} />
-                      </h3>
-                      {section.subtitle && <p className="label mt-4 text-white/70">{section.subtitle}</p>}
-                      {(section.colors || section.theme) && (
-                        <div className="mt-6 flex flex-wrap gap-2">
-                          {section.theme && (
-                            <span className="chip">
-                              <Sparkles size={12} aria-hidden /> {section.theme}
-                            </span>
-                          )}
-                          {section.colors && (
-                            <span className="chip">
-                              <Palette size={12} aria-hidden /> {section.colors}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="lg:col-span-8">
-                      <RichText text={section.content} className="max-w-[68ch] text-base sm:text-lg" structured />
-                      {isUsableMediaUrl(section.videoUrl) && (
-                        <div className="mt-8">
-                          <MediaBox type="VIDEO" url={section.videoUrl} caption={section.title} />
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
+              <h2 className="text-[clamp(2.2rem,5vw,4.8rem)]"><TwoTone text="Сцена по|сцена" /></h2>
+              <ScenePlayer scenes={scenes} />
             </div>
           </section>
         )}

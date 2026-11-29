@@ -1,5 +1,6 @@
+import { projectBlocks } from "@/lib/project-copy";
 import { Fragment } from "react";
-import { INLINE_EMPHASIS, stripMarkup, stripUnmatchedEmphasis } from "@/lib/markup";
+import { INLINE_EMPHASIS, stripUnmatchedEmphasis } from "@/lib/markup";
 
 /**
  * Lightweight rich text for project copy. Turns plain strings (as stored in the
@@ -22,62 +23,7 @@ type RichTextProps = {
   structured?: boolean;
 };
 
-type Block =
-  | { kind: "heading"; text: string }
-  | { kind: "paragraph"; text: string; composition: boolean }
-  | { kind: "list"; items: string[] };
-
-const HEADING = /^(символика|композиция и детайли):?$/i;
-const BULLET = /^(?:\*?[-•]|\*)\s+(.+)$/;
-const SCENE = /^(.{1,80}?)\s+[—–-]\s+/;
 const LABEL = /^([^:—]{1,80}?)(?=:\s|\s+[—–-]\s)/;
-
-function projectBlocks(text: string): Block[] {
-  const blocks: Block[] = [];
-  let current: Block | undefined;
-  let composition = false;
-
-  for (const rawLine of text.split("\n")) {
-    const line = rawLine.trim();
-    if (!line) {
-      current = undefined;
-      continue;
-    }
-
-    const heading = stripMarkup(line);
-    if (HEADING.test(heading)) {
-      blocks.push({ kind: "heading", text: heading.replace(/:$/, "") });
-      current = undefined;
-      composition = heading.toLowerCase().startsWith("композиция");
-      continue;
-    }
-
-    const bullet = line.match(BULLET)?.[1];
-    if (bullet) {
-      // Older entries used *- Label:* … and *- Label — sentence.*.
-      const item = line.startsWith("*-") ? bullet.replace(/:\*(?=\s|$)/, ":").replace(/\*$/, "") : bullet;
-      if (item === "Шрифт: [за попълване]") continue;
-      if (current?.kind !== "list") {
-        current = { kind: "list", items: [] };
-        blocks.push(current);
-      }
-      current.items.push(item);
-      continue;
-    }
-
-    const startsScene = SCENE.test(line) && (composition || line.startsWith("*"));
-    if (current?.kind === "list" && !startsScene) {
-      current.items[current.items.length - 1] += ` ${line}`;
-    } else if (current?.kind === "paragraph" && !startsScene) {
-      current.text += ` ${line}`;
-    } else {
-      current = { kind: "paragraph", text: line, composition };
-      blocks.push(current);
-    }
-  }
-
-  return blocks;
-}
 
 function renderInline(line: string, keyPrefix: string) {
   return line.split(INLINE_EMPHASIS).map((part, i) => {

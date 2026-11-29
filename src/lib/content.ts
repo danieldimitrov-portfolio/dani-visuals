@@ -1,3 +1,4 @@
+import { kriskoSections, kriskoStory } from "./krisko";
 import type { ProjectData, SiteSettingsData, SocialLinkData } from "./types";
 
 /**
@@ -210,24 +211,11 @@ export const DEFAULT_PROJECTS: ProjectData[] = [
     accentColor: "#eab308",
     summary:
       "**Третият** колаборативен концерт между **Balkan Madness** и **Balkan Queens** — заедно с едно от *най-големите имена* в българската рап и поп музика.",
-    fullDescription:
-      "*„Старият Криско“* е третият колаборативен концерт между **Balkan Madness** и **Balkan Queens**. Заедно с едно от *най-големите имена* в българската рап и поп музика направихме един от *най-мащабните* български концерти в Европа. Събитието се проведе на *9 май 2026* в **Айндховен, Нидерландия**, в концертната зала **Ефенар**.\n\nЗа концерта изработих визуализация, следваща изцяло визията на официалния постер. Пълните детайли по символиката и композицията предстои да бъдат добавени тук.",
+    fullDescription: kriskoStory,
     posterImageUrl: placeholder("stariat-krisko-poster"),
     fullVideoUrl: "",
     published: true,
-    sections: [
-      {
-        id: "sk-main",
-        title: "Основна визия",
-        subtitle: "1 мин продължителност",
-        colors: "Съобразени с постера на събитието",
-        theme: "Fiery Luxury Club Aesthetic",
-        content:
-          "Визуализацията следва изцяло визията на *официалния постер* за събитието. Детайлна разбивка по сцени и символика предстои да бъде допълнена.",
-        videoUrl: "",
-        order: 0,
-      },
-    ],
+    sections: kriskoSections,
     media: [
       { id: "sk-m1", type: "VIDEO", placement: "PREVIEW", url: "", caption: "Основна визия — тийзър", order: 0 },
       { id: "sk-m2", type: "IMAGE", placement: "PREVIEW", url: placeholder("sk-1"), caption: "Кадър от визуализацията", order: 1 },
